@@ -63,6 +63,7 @@ Waze Live Map servers apply strict rate limiting per IP address. The script itse
   - Wait **10–30 minutes** without refreshing the error tab (refreshing may reset the cooldown timer).
 
 ### Author & License
+
 - **Author:** Autotourist
 - **License:** [GPL-3.0-or-later](https://www.gnu.org/licenses/gpl-3.0.html)
 
@@ -127,5 +128,6 @@ Waze Live Map servers apply strict rate limiting per IP address. The script itse
   - Подождите **10–30 минут**, не обновляя вкладку с ошибкой (повторные обновления могут сбрасывать таймер блокировки).
 
 ### Автор и лицензия
+
 - **Автор:** Autotourist
 - **Лицензия:** [GPL-3.0-or-later](https://www.gnu.org/licenses/gpl-3.0.html)
