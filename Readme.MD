@@ -55,7 +55,6 @@ Waze Live Map servers apply strict rate limiting per IP address. The script itse
   * If you only need to share a link in a chat or forum, use the **📋 Copy** button instead of opening the page in a new tab first.
 * **What to do if you get `429`:**
   * Wait **10–30 minutes** without refreshing the error tab (refreshing may reset the cooldown timer).
-  * Alternatively, switch your IP address (toggle a VPN, restart your router if you have a dynamic IP, or open the link via mobile data).
 
 ### Author & License
 
@@ -116,7 +115,6 @@ Waze Live Map servers apply strict rate limiting per IP address. The script itse
   * Если нужно просто отправить ссылку в чат или на форум, пользуйтесь кнопкой **📋 Копировать**, не открывая саму страницу в новой вкладке.
 * **Что делать, если ошибка уже появилась:**
   * Подождите **10–30 минут**, не обновляя вкладку с ошибкой (повторные обновления могут сбрасывать таймер блокировки).
-  * Либо смените IP-адрес (включите/отключите VPN, перезагрузите роутер при динамическом IP или откройте ссылку через мобильный интернет).
 
 ### Автор и лицензия
 
