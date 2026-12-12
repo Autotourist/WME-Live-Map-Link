@@ -8,6 +8,10 @@
 
 It is designed for editors who need to share a location with regular Waze users in chats, forums, or support discussions without sending them into the WME interface.
 
+| Example in the WME interface |
+| :---: |
+| <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png" alt="Пример в интерфейсе WME" width="400"></a> |
+
 ### Key Features
 
 * **Full Place Card Link (`Waze Live Map ↗`):** For saved Places (Venues), generates a direct link (`place.w.<ID>`) that opens the complete place card on Waze Live Map with its name, address, details, and pin. For unsaved places, segments, nodes, house numbers, URs, and MPs, it opens the exact coordinates.
