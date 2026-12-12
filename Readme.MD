@@ -10,9 +10,9 @@
 
 It is designed for editors who need to share a location with regular Waze users in chats, forums, or support discussions without sending them into the WME interface.
 
-| Example in the WME interface |
-| :---: |
-| <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png" alt="Example in the WME interface" width="400"></a> |
+| Example in the WME interface | Example in the Live Map |
+| :---: | :---: |
+| <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png" alt="Example in the WME interface" width="400"></a> | <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML_LM.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML_LM.png" alt="Example in the Live Map" width="400"></a> |
 
 ### Key Features
 
