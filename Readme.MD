@@ -10,6 +10,10 @@
 
 It is designed for editors who need to share a location with regular Waze users in chats, forums, or support discussions without sending them into the WME interface, as well as quickly inspect Google Places directly on Google Maps.
 
+| Example in the WME interface | Example in Waze Live Map | WME for Google Place |
+| :---: | :---: | :---: |
+| <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png" alt="Example in the WME interface" width="260"></a> | <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML_LM.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML_LM.png" alt="Example in Waze Live Map" width="260"></a> | <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML_GM.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML_GM.png" alt="WME for Google Place" width="260"></a> |
+
 | Example in the WME interface |
 | :---: |
 | <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png" alt="Example in the WME interface" width="400"></a> |
