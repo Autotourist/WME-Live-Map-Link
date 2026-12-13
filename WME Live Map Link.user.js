@@ -2,7 +2,7 @@
 // @name         WME Live Map Link
 // @namespace    https://github.com/Autotourist/WME-Live-Map-Link
 // @author       Autotourist
-// @version      2026.12.13.2
+// @version      2026.12.13.3
 // @license      GPL-3.0-or-later
 // @description  Adds Live Map, Navigation Point, and Google Maps link buttons (with one-click copy) in the WME properties panel for selected places, Google Places, segments, nodes, house numbers, URs, and MPs.
 // @match        https://www.waze.com/*/editor*
@@ -25,11 +25,15 @@
     const APP_ROW_ID = 'wme-app-link-row';
     const APP_BTN_ID = 'wme-app-link-btn';
     const APP_COPY_ID = 'wme-app-copy-btn';
+    const STORAGE_ENABLED_KEY = 'wme_live_map_link_enabled';
 
     const ORIGIN_SHIFT = 20037508.342789244;
     const isRu = (navigator.language || navigator.userLanguage || 'en').toLowerCase().startsWith('ru');
 
     const L = isRu ? {
+        tabName: 'Live Map Link',
+        title: 'WME Live Map Link',
+        toggleLabel: 'Показывать кнопки ссылок в панели',
         liveText: 'Waze Live Map ↗',
         liveTitle: 'Открыть карточку места / объект на Waze Live Map',
         googleText: 'Google Maps ↗',
@@ -37,8 +41,13 @@
         appText: '📍 Точка подъезда ↗',
         appTitle: 'Открыть точку подъезда (главную точку доступа) на Waze Live Map',
         copyTitle: 'Копировать ссылку в буфер обмена',
-        copied: '✓'
+        copied: '✓',
+        moreScripts: 'Другие скрипты от Autotourist ↗',
+        profileUrl: 'https://greasyfork.org/ru/users/1670546-autotourist'
     } : {
+        tabName: 'Live Map Link',
+        title: 'WME Live Map Link',
+        toggleLabel: 'Show link buttons in properties panel',
         liveText: 'Waze Live Map ↗',
         liveTitle: 'Open place card / object on Waze Live Map',
         googleText: 'Google Maps ↗',
@@ -46,7 +55,9 @@
         appText: '📍 Navigation Point ↗',
         appTitle: 'Open arrival / primary navigation point on Waze Live Map',
         copyTitle: 'Copy link to clipboard',
-        copied: '✓'
+        copied: '✓',
+        moreScripts: 'More scripts by Autotourist ↗',
+        profileUrl: 'https://greasyfork.org/en/users/1670546-autotourist'
     };
 
     const COLORS = {
@@ -58,6 +69,21 @@
     let sdk = null;
     let observer = null;
     let updateTimer = null;
+    let isEnabled = loadEnabledState();
+
+    function loadEnabledState() {
+        try {
+            const saved = localStorage.getItem(STORAGE_ENABLED_KEY);
+            if (saved !== null) return saved === 'true';
+        } catch (e) {}
+        return true;
+    }
+
+    function saveEnabledState(val) {
+        try {
+            localStorage.setItem(STORAGE_ENABLED_KEY, String(val));
+        } catch (e) {}
+    }
 
     async function init() {
         await unsafeWindow.SDK_INITIALIZED;
@@ -66,6 +92,8 @@
             scriptName: 'WME Live Map Link'
         });
         await sdk.Events.once({ eventName: 'wme-ready' });
+
+        await setupSidebarTab();
 
         sdk.Events.on({
             eventName: 'wme-selection-changed',
@@ -76,6 +104,98 @@
         scheduleUpdate();
     }
 
+    async function setupSidebarTab() {
+        if (!sdk?.Sidebar || typeof sdk.Sidebar.registerScriptTab !== 'function') return;
+
+        const { tabLabel, tabPane } = await sdk.Sidebar.registerScriptTab();
+        tabLabel.innerText = L.tabName;
+        tabLabel.title = L.title;
+
+        const wrap = document.createElement('div');
+        Object.assign(wrap.style, {
+            padding: '10px 6px',
+            fontSize: '12px',
+            color: '#3d3d3d',
+            fontFamily: 'sans-serif'
+        });
+
+        const header = document.createElement('div');
+        Object.assign(header.style, {
+            fontWeight: '700',
+            fontSize: '13px',
+            marginBottom: '10px',
+            paddingBottom: '6px',
+            borderBottom: '1px solid #e0e0e0'
+        });
+        header.textContent = L.title;
+        wrap.appendChild(header);
+
+        const toggleRow = document.createElement('label');
+        Object.assign(toggleRow.style, {
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '8px',
+            background: '#f8f9fa',
+            border: '1px solid #e4e6e8',
+            borderRadius: '6px',
+            cursor: 'pointer',
+            userSelect: 'none',
+            fontWeight: '500'
+        });
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.id = 'wme-live-map-link-toggle';
+        checkbox.checked = isEnabled;
+        checkbox.style.margin = '0';
+        checkbox.style.cursor = 'pointer';
+
+        checkbox.addEventListener('change', () => {
+            isEnabled = checkbox.checked;
+            saveEnabledState(isEnabled);
+            if (isEnabled) {
+                scheduleUpdate();
+            } else {
+                const existingWrap = document.getElementById(WRAP_ID);
+                if (existingWrap) existingWrap.remove();
+            }
+        });
+
+        const labelText = document.createElement('span');
+        labelText.textContent = L.toggleLabel;
+
+        toggleRow.appendChild(checkbox);
+        toggleRow.appendChild(labelText);
+        wrap.appendChild(toggleRow);
+
+        const footer = document.createElement('div');
+        Object.assign(footer.style, {
+            marginTop: '14px',
+            paddingTop: '10px',
+            borderTop: '1px solid #e0e0e0',
+            textAlign: 'center',
+            fontSize: '11.5px'
+        });
+
+        const authorLink = document.createElement('a');
+        authorLink.href = L.profileUrl;
+        authorLink.target = '_blank';
+        authorLink.rel = 'noopener noreferrer';
+        authorLink.textContent = L.moreScripts;
+        Object.assign(authorLink.style, {
+            color: '#1e88e5',
+            textDecoration: 'none',
+            fontWeight: '500'
+        });
+        authorLink.addEventListener('mouseenter', () => { authorLink.style.textDecoration = 'underline'; });
+        authorLink.addEventListener('mouseleave', () => { authorLink.style.textDecoration = 'none'; });
+
+        footer.appendChild(authorLink);
+        wrap.appendChild(footer);
+        tabPane.appendChild(wrap);
+    }
+
     function startPanelObserver() {
         const root = document.getElementById('sidebar') || document.getElementById('edit-panel') || document.body;
         if (!root) {
@@ -84,6 +204,7 @@
         }
         if (observer) observer.disconnect();
         observer = new MutationObserver(() => {
+            if (!isEnabled) return;
             const wrap = document.getElementById(WRAP_ID);
             if (!wrap || wrap.offsetParent === null) {
                 scheduleUpdate();
@@ -458,6 +579,11 @@
 
     function updateButtons() {
         const existingWrap = document.getElementById(WRAP_ID);
+        if (!isEnabled) {
+            if (existingWrap) existingWrap.remove();
+            return;
+        }
+
         const liveBtn = document.getElementById(LIVE_BTN_ID);
         const liveCopy = document.getElementById(LIVE_COPY_ID);
         const appRow = document.getElementById(APP_ROW_ID);
