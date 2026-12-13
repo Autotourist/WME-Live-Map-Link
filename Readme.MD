@@ -6,13 +6,13 @@
 
 [![Install from Greasy Fork](https://img.shields.io/badge/Install%20from-Greasy%20Fork-670000?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://greasyfork.org/en/scripts/610468-wme-live-map-link)
 
-**WME Live Map Link** is a lightweight userscript for **Waze Map Editor (WME)** that adds quick buttons to open or copy **Waze Live Map** links directly from the selected object's properties panel.
+**WME Live Map Link** is a lightweight userscript for **Waze Map Editor (WME)** that adds quick buttons to open or copy **Waze Live Map** and **Google Maps** links directly from the selected object's properties panel.
 
-It is designed for editors who need to share a location with regular Waze users in chats, forums, or support discussions without sending them into the WME interface.
+It is designed for editors who need to share a location with regular Waze users in chats, forums, or support discussions without sending them into the WME interface, as well as quickly inspect Google Places directly on Google Maps.
 
-| Example in the WME interface | Example in the Live Map |
-| :---: | :---: |
-| <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png" alt="Example in the WME interface" width="400"></a> | <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML_LM.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML_LM.png" alt="Example in the Live Map" width="400"></a> |
+| Example in the WME interface |
+| :---: |
+| <a href="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png"><img src="https://raw.githubusercontent.com/Autotourist/WME-Live-Map-Link/main/WME_LML.png" alt="Example in the WME interface" width="400"></a> |
 
 ### Key Features
 
@@ -20,9 +20,11 @@ It is designed for editors who need to share a location with regular Waze users 
 
 - **Arrival / Navigation Point Link (`📍 Navigation Point ↗`):** Automatically finds the **primary navigation (entry) point** of a selected Place and creates a direct arrival link to that point. If a place has no navigation points, it falls back to the object's coordinates.
 
-- **One-Click Copy (`📋`):** Dedicated copy buttons next to both links copy the URL straight to your clipboard with instant visual confirmation (`✓`).
+- **Google Places Layer Support (`Google Maps ↗`):** When selecting a place from the **Google Places** layer (available to eligible editors), the main button automatically switches to a green **Google Maps ↗** button linking directly to the place card on Google Maps via its `place_id`, while the Navigation Point button is automatically hidden.
 
-- **Wide Object Support:** Works with **Places (Venues)**, **Segments**, **Nodes**, **House Numbers**, **Update Requests (UR)**, and **Map Problems (MP)**.
+- **One-Click Copy (`📋`):** Dedicated copy buttons next to the links copy the URL straight to your clipboard with instant visual confirmation (`✓`).
+
+- **Wide Object Support:** Works with **Places (Venues)**, **Google Places**, **Segments**, **Nodes**, **House Numbers**, **Update Requests (UR)**, and **Map Problems (MP)**.
 
 - **Clean Integration:** Appears directly at the top of the WME object properties panel—no extra sidebar tabs or clutter.
 
@@ -42,15 +44,17 @@ It is designed for editors who need to share a location with regular Waze users 
 
 ### How to Use
 
-1. Select any **Place**, **Segment**, **Node**, **House Number**, **UR**, or **MP** in Waze Map Editor.
+1. Select any **Place**, **Google Place**, **Segment**, **Node**, **House Number**, **UR**, or **MP** in Waze Map Editor.
 
-2. Two buttons will automatically appear at the top of the properties panel:
+2. The link buttons will automatically appear at the top of the properties panel:
 
 - **Waze Live Map ↗** — opens the place card or location on Waze Live Map in a new tab.
 
 - **📍 Navigation Point ↗** — opens the primary arrival/navigation point on Waze Live Map in a new tab.
 
-3. Click the **📋** button next to either link to copy the URL to your clipboard and paste it into any chat or discussion.
+- **Google Maps ↗** *(for Google Places)* — opens the selected Google Place directly on Google Maps in a new tab.
+
+3. Click the **📋** button next to any link to copy the URL to your clipboard and paste it into any chat or discussion.
 
 ### ⚠️ Note on `429 Too Many Requests`
 
@@ -65,15 +69,16 @@ Waze Live Map servers apply strict rate limiting per IP address. The script itse
 ### Author & License
 
 - **Author:** Autotourist
+
 - **License:** [GPL-3.0-or-later](https://www.gnu.org/licenses/gpl-3.0.html)
 
 ## 🇷🇺 Русский
 
 [![Установить с Greasy Fork](https://img.shields.io/badge/Установить%20с-Greasy%20Fork-670000?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://greasyfork.org/ru/scripts/610468-wme-live-map-link)
 
-**WME Live Map Link** — это лёгкий пользовательский скрипт для **Waze Map Editor (WME)**, который добавляет в панель свойств выбранного объекта кнопки для быстрого открытия и копирования ссылок на **Waze Live Map**.
+**WME Live Map Link** — это лёгкий пользовательский скрипт для **Waze Map Editor (WME)**, который добавляет в панель свойств выбранного объекта кнопки для быстрого открытия и копирования ссылок на **Waze Live Map** и **Google Карты**.
 
-Скрипт удобен в обсуждениях с обычными пользователями, когда нужно показать конкретное место на живой карте, не отправляя человека в интерфейс редактора WME.
+Скрипт удобен в обсуждениях с обычными пользователями, когда нужно показать конкретное место на живой карте, не отправляя человека в интерфейс редактора WME, а также упрощает работу со слоем мест Google.
 
 | Пример в интерфейсе WME |
 | :---: |
@@ -85,9 +90,11 @@ Waze Live Map servers apply strict rate limiting per IP address. The script itse
 
 - **Ссылка на точку подъезда (`📍 Точка подъезда ↗`):** автоматически находит **главную точку доступа (въезда)** выбранного места и строит ссылку именно на неё. Если у места нет точек доступа, используются координаты самого объекта.
 
+- **Поддержка слоя мест Google (`Google Maps ↗`):** при выборе места со слоя **Google Places** (для редакторов с доступом к этому слою) основная кнопка автоматически меняется на зелёную **Google Maps ↗** с прямой ссылкой на карточку места по его `place_id`, а кнопка точки подъезда скрывается.
+
 - **Копирование в один клик (`📋`):** рядом с каждой кнопкой есть мини-кнопка копирования ссылки в буфер обмена с мгновенным подтверждением (`✓`).
 
-- **Поддержка разных объектов:** работает для **мест (Places)**, **сегментов**, **узлов**, **номеров домов**, **пользовательских запросов (UR)** и **ошибок карты (MP)**.
+- **Поддержка разных объектов:** работает для **мест (Places)**, **мест Google (Google Places)**, **сегментов**, **узлов**, **номеров домов**, **пользовательских запросов (UR)** и **ошибок карты (MP)**.
 
 - **Аккуратная интеграция:** кнопки появляются прямо в верхней части панели свойств выбранного объекта и не занимают отдельную вкладку в боковом меню.
 
@@ -107,13 +114,15 @@ Waze Live Map servers apply strict rate limiting per IP address. The script itse
 
 ### Как пользоваться
 
-1. Выделите на карте WME любое **место**, **сегмент**, **узел**, **номер дома**, **UR** или **MP**.
+1. Выделите на карте WME любое **место**, **место Google**, **сегмент**, **узел**, **номер дома**, **UR** или **MP**.
 
-2. В верхней части панели свойств появятся две кнопки:
+2. В верхней части панели свойств появятся кнопки со ссылками:
 
 - **Waze Live Map ↗** — открывает карточку места или точку на Waze Live Map в новой вкладке.
 
 - **📍 Точка подъезда ↗** — открывает главную точку доступа (подъезда) на Waze Live Map в новой вкладке.
+
+- **Google Maps ↗** *(для мест Google)* — открывает выбранное место напрямую на Google Картах в новой вкладке.
 
 3. Нажмите **📋** рядом с нужной кнопкой, чтобы скопировать ссылку в буфер обмена и вставить её в чат или обсуждение.
 
@@ -130,4 +139,5 @@ Waze Live Map servers apply strict rate limiting per IP address. The script itse
 ### Автор и лицензия
 
 - **Автор:** Autotourist
+
 - **Лицензия:** [GPL-3.0-or-later](https://www.gnu.org/licenses/gpl-3.0.html)

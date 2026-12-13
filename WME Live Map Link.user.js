@@ -2,9 +2,9 @@
 // @name         WME Live Map Link
 // @namespace    https://github.com/Autotourist/WME-Live-Map-Link
 // @author       Autotourist
-// @version      2026.12.12.7
+// @version      2026.12.13.2
 // @license      GPL-3.0-or-later
-// @description  Adds Live Map and Navigation Point link buttons (with one-click copy) in the WME properties panel for selected places, segments, nodes, house numbers, URs, and MPs.
+// @description  Adds Live Map, Navigation Point, and Google Maps link buttons (with one-click copy) in the WME properties panel for selected places, Google Places, segments, nodes, house numbers, URs, and MPs.
 // @match        https://www.waze.com/*/editor*
 // @match        https://www.waze.com/editor*
 // @match        https://beta.waze.com/*/editor*
@@ -22,6 +22,7 @@
     const WRAP_ID = 'wme-live-map-link-wrap';
     const LIVE_BTN_ID = 'wme-live-map-link-btn';
     const LIVE_COPY_ID = 'wme-live-map-copy-btn';
+    const APP_ROW_ID = 'wme-app-link-row';
     const APP_BTN_ID = 'wme-app-link-btn';
     const APP_COPY_ID = 'wme-app-copy-btn';
 
@@ -31,6 +32,8 @@
     const L = isRu ? {
         liveText: 'Waze Live Map ↗',
         liveTitle: 'Открыть карточку места / объект на Waze Live Map',
+        googleText: 'Google Maps ↗',
+        googleTitle: 'Открыть место на Google Картах',
         appText: '📍 Точка подъезда ↗',
         appTitle: 'Открыть точку подъезда (главную точку доступа) на Waze Live Map',
         copyTitle: 'Копировать ссылку в буфер обмена',
@@ -38,10 +41,18 @@
     } : {
         liveText: 'Waze Live Map ↗',
         liveTitle: 'Open place card / object on Waze Live Map',
+        googleText: 'Google Maps ↗',
+        googleTitle: 'Open place on Google Maps',
         appText: '📍 Navigation Point ↗',
         appTitle: 'Open arrival / primary navigation point on Waze Live Map',
         copyTitle: 'Copy link to clipboard',
         copied: '✓'
+    };
+
+    const COLORS = {
+        waze: { bg: '#0099ff', hover: '#0077cc' },
+        google: { bg: '#34a853', hover: '#2d8e47' },
+        app: { bg: '#16a085', hover: '#12876f' }
     };
 
     let sdk = null;
@@ -73,7 +84,8 @@
         }
         if (observer) observer.disconnect();
         observer = new MutationObserver(() => {
-            if (!document.getElementById(LIVE_BTN_ID)) {
+            const wrap = document.getElementById(WRAP_ID);
+            if (!wrap || wrap.offsetParent === null) {
                 scheduleUpdate();
             }
         });
@@ -95,7 +107,7 @@
     function extractLonLatFromGeometry(geom) {
         if (!geom) return null;
 
-        // GeoJSON (WME SDK)
+        // GeoJSON (WME SDK / geoJSONGeometry)
         if (geom.type === 'Point' && Array.isArray(geom.coordinates) && geom.coordinates.length >= 2) {
             return { lon: geom.coordinates[0], lat: geom.coordinates[1] };
         }
@@ -240,15 +252,25 @@
             }
         }
 
-        // 2. Резервная проверка через W.selectionManager (для UR, MP, номеров домов и др.)
+        // 2. Резервная проверка через W.selectionManager (Google Places, UR, MP, номера домов и др.)
         if (W?.selectionManager?.getSelectedDataModelObjects) {
             const selectedModels = W.selectionManager.getSelectedDataModelObjects();
             if (Array.isArray(selectedModels) && selectedModels.length > 0) {
                 const obj = selectedModels[0];
-                const geom = obj?.getOLGeometry?.() || obj?.geometry || obj?.attributes?.geometry;
+                const geom = obj?.attributes?.geoJSONGeometry || obj?.getOLGeometry?.() || obj?.geometry || obj?.attributes?.geometry;
                 const coords = extractLonLatFromGeometry(geom);
                 if (coords) {
-                    const objId = obj?.attributes?.id;
+                    const objId = obj?.attributes?.id || obj?.id;
+
+                    if (obj?.type === 'googlePlace') {
+                        return {
+                            isGooglePlace: true,
+                            googlePlaceId: typeof objId === 'string' ? objId : null,
+                            lat: coords.lat,
+                            lon: coords.lon
+                        };
+                    }
+
                     if (obj?.type === 'venue') {
                         const navPoint = getPrimaryNavigationPoint(null, obj);
                         const isSavedVenue = typeof objId === 'string' && /^\d+\.\d+\.\d+$/.test(objId);
@@ -276,7 +298,14 @@
         return null;
     }
 
-    function buildLiveMapUrl(target) {
+    function buildPrimaryUrl(target) {
+        if (target.isGooglePlace) {
+            const query = `${target.lat.toFixed(6)},${target.lon.toFixed(6)}`;
+            if (target.googlePlaceId) {
+                return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}&query_place_id=${encodeURIComponent(target.googlePlaceId)}`;
+            }
+            return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+        }
         if (target.venueId) {
             return `https://www.waze.com/live-map/directions?to=place.w.${encodeURIComponent(target.venueId)}`;
         }
@@ -302,20 +331,21 @@
             document.execCommand('copy');
             ta.remove();
         }
-        const orig = btn.textContent;
-        const origBg = btn.style.backgroundColor;
+        if (btn._copyTimer) clearTimeout(btn._copyTimer);
         btn.textContent = L.copied;
         btn.style.backgroundColor = '#1e8e3e';
         btn.style.color = '#ffffff';
-        setTimeout(() => {
-            btn.textContent = orig;
-            btn.style.backgroundColor = origBg;
+        btn._copyTimer = setTimeout(() => {
+            btn.textContent = '📋';
+            btn.style.backgroundColor = '#e8eaed';
             btn.style.color = '#333333';
+            btn._copyTimer = null;
         }, 1200);
     }
 
-    function createRow(btnId, copyId, url, text, title, bgColor, hoverColor) {
+    function createRow(rowId, btnId, copyId, url, text, title, bgColor, hoverColor) {
         const row = document.createElement('div');
+        if (rowId) row.id = rowId;
         Object.assign(row.style, {
             display: 'flex',
             alignItems: 'center',
@@ -330,6 +360,8 @@
         link.rel = 'noopener noreferrer';
         link.textContent = text;
         link.title = title;
+        link.dataset.bgColor = bgColor;
+        link.dataset.hoverColor = hoverColor;
 
         Object.assign(link.style, {
             display: 'inline-flex',
@@ -349,8 +381,8 @@
             whiteSpace: 'nowrap'
         });
 
-        link.addEventListener('mouseenter', () => { link.style.backgroundColor = hoverColor; });
-        link.addEventListener('mouseleave', () => { link.style.backgroundColor = bgColor; });
+        link.addEventListener('mouseenter', () => { link.style.backgroundColor = link.dataset.hoverColor; });
+        link.addEventListener('mouseleave', () => { link.style.backgroundColor = link.dataset.bgColor; });
 
         const copyBtn = document.createElement('button');
         copyBtn.id = copyId;
@@ -387,7 +419,7 @@
         return row;
     }
 
-    function createLinkBlock(liveUrl, appUrl) {
+    function createLinkBlock(target, primaryUrl, appUrl) {
         const wrap = document.createElement('div');
         wrap.id = WRAP_ID;
         Object.assign(wrap.style, {
@@ -399,8 +431,17 @@
             backgroundColor: '#f8f9fa'
         });
 
-        wrap.appendChild(createRow(LIVE_BTN_ID, LIVE_COPY_ID, liveUrl, L.liveText, L.liveTitle, '#0099ff', '#0077cc'));
-        wrap.appendChild(createRow(APP_BTN_ID, APP_COPY_ID, appUrl, L.appText, L.appTitle, '#16a085', '#12876f'));
+        const isGoogle = Boolean(target.isGooglePlace);
+        const primaryColors = isGoogle ? COLORS.google : COLORS.waze;
+        const primaryText = isGoogle ? L.googleText : L.liveText;
+        const primaryTitle = isGoogle ? L.googleTitle : L.liveTitle;
+
+        wrap.appendChild(createRow(null, LIVE_BTN_ID, LIVE_COPY_ID, primaryUrl, primaryText, primaryTitle, primaryColors.bg, primaryColors.hover));
+
+        const appRow = createRow(APP_ROW_ID, APP_BTN_ID, APP_COPY_ID, appUrl, L.appText, L.appTitle, COLORS.app.bg, COLORS.app.hover);
+        appRow.style.display = isGoogle ? 'none' : 'flex';
+        wrap.appendChild(appRow);
+
         return wrap;
     }
 
@@ -419,6 +460,7 @@
         const existingWrap = document.getElementById(WRAP_ID);
         const liveBtn = document.getElementById(LIVE_BTN_ID);
         const liveCopy = document.getElementById(LIVE_COPY_ID);
+        const appRow = document.getElementById(APP_ROW_ID);
         const appBtn = document.getElementById(APP_BTN_ID);
         const appCopy = document.getElementById(APP_COPY_ID);
 
@@ -428,22 +470,33 @@
             return;
         }
 
-        const liveUrl = buildLiveMapUrl(target);
+        const primaryUrl = buildPrimaryUrl(target);
         const appUrl = buildAppUrl(target);
+        const isGoogle = Boolean(target.isGooglePlace);
 
-        if (liveBtn && appBtn && liveCopy && appCopy) {
-            liveBtn.href = liveUrl;
-            liveCopy.dataset.url = liveUrl;
+        if (existingWrap && existingWrap.offsetParent !== null && liveBtn && appBtn && liveCopy && appCopy && appRow) {
+            const primaryColors = isGoogle ? COLORS.google : COLORS.waze;
+            liveBtn.href = primaryUrl;
+            liveBtn.textContent = isGoogle ? L.googleText : L.liveText;
+            liveBtn.title = isGoogle ? L.googleTitle : L.liveTitle;
+            liveBtn.dataset.bgColor = primaryColors.bg;
+            liveBtn.dataset.hoverColor = primaryColors.hover;
+            liveBtn.style.backgroundColor = primaryColors.bg;
+            liveCopy.dataset.url = primaryUrl;
+
+            appRow.style.display = isGoogle ? 'none' : 'flex';
             appBtn.href = appUrl;
             appCopy.dataset.url = appUrl;
             return;
         }
 
+        if (existingWrap) existingWrap.remove();
+
         const container = findTargetContainer();
         if (!container) return;
 
-        const block = createLinkBlock(liveUrl, appUrl);
-        const headerEl = container.querySelector('wz-header, .edit-panel-header, .selection-header, .header, [class*="panel-header"]');
+        const block = createLinkBlock(target, primaryUrl, appUrl);
+        const headerEl = container.querySelector('wz-section-header, wz-header, .edit-panel-header, .selection-header, [class*="panel-header"]');
         if (headerEl && headerEl.parentNode) {
             headerEl.parentNode.insertBefore(block, headerEl.nextSibling);
         } else {
